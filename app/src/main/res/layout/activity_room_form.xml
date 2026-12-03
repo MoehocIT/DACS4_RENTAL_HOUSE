@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/bg_light">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Đăng tin phòng"
+            android:textColor="@color/itro_green"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etRoomTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:hint="Tiêu đề tin (ví dụ: Phòng trọ gần trường)"
+            android:inputType="textCapSentences"
+            android:minHeight="56dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <EditText
+            android:id="@+id/etRoomAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Địa chỉ phòng"
+            android:inputType="textPostalAddress|textCapSentences"
+            android:minHeight="56dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <EditText
+            android:id="@+id/etRoomPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Giá thuê mỗi tháng (VNĐ)"
+            android:inputType="numberDecimal"
+            android:minHeight="56dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <EditText
+            android:id="@+id/etRoomPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Số điện thoại liên hệ"
+            android:inputType="phone"
+            android:minHeight="56dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUseCurrentLocation"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:text="Lấy tọa độ vị trí hiện tại"
+            android:textAllCaps="false"
+            app:cornerRadius="12dp"
+            app:icon="@android:drawable/ic_menu_mylocation" />
+
+        <EditText
+            android:id="@+id/etRoomLatitude"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Vĩ độ"
+            android:inputType="numberDecimal|numberSigned"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <EditText
+            android:id="@+id/etRoomLongitude"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Kinh độ"
+            android:inputType="numberDecimal|numberSigned"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_input_field" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmitRoom"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="22dp"
+            android:text="Đăng tin"
+            android:textAllCaps="false"
+            app:cornerRadius="12dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelRoom"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
+            android:text="Hủy"
+            android:textAllCaps="false"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+</ScrollView>

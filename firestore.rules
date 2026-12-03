@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsRoom() {
+      return signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function validRoom(data) {
+      return data.keys().hasAll([
+          'title', 'address', 'phone', 'monthlyPrice', 'latitude', 'longitude',
+          'ownerId', 'active', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'address', 'phone', 'monthlyPrice', 'latitude', 'longitude',
+          'ownerId', 'active', 'createdAt'
+        ])
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 100
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 200
+        && data.phone is string && data.phone.matches('^[0-9+() -]{8,18}$')
+        && data.monthlyPrice is number && data.monthlyPrice > 0 && data.monthlyPrice <= 1000000000
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.ownerId is string
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /Users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['fullName', 'email', 'phone', 'role'])
+        && request.resource.data.keys().hasAll(['fullName', 'email', 'phone', 'role'])
+        && request.resource.data.role == 'User';
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'email', 'phone']);
+      allow delete: if false;
+    }
+
+    match /Rooms/{roomId} {
+      allow read: if resource.data.active == true || ownsRoom();
+      allow create: if signedIn()
+        && validRoom(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time;
+      allow update: if ownsRoom()
+        && validRoom(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if ownsRoom();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

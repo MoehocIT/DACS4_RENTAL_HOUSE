@@ -1,0 +1,266 @@
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, query, where, addDoc, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const $ = (selector) => document.querySelector(selector);
+const roomGrid = $("#roomGrid");
+const resultsLabel = $("#resultsLabel");
+const emptyState = $("#emptyState");
+const loadError = $("#loadError");
+const authDialog = $("#authDialog");
+const postDialog = $("#postDialog");
+const detailDialog = $("#detailDialog");
+const authForm = $("#authForm");
+const postForm = $("#postForm");
+const currency = new Intl.NumberFormat("vi-VN");
+const demoRooms = [
+  { id: "demo-1", title: "Phòng sáng thoáng, có ban công nhỏ", address: "Phường 4, Quận 3, TP. Hồ Chí Minh", monthlyPrice: 3800000, phone: "0900000001", latitude: 10.782, longitude: 106.686, active: true, demo: true },
+  { id: "demo-2", title: "Studio riêng tư, đầy đủ nội thất", address: "Phường 13, Bình Thạnh, TP. Hồ Chí Minh", monthlyPrice: 5200000, phone: "0900000002", latitude: 10.806, longitude: 106.711, active: true, demo: true },
+  { id: "demo-3", title: "Phòng gần trường, giờ giấc tự do", address: "Phường Linh Trung, TP. Thủ Đức", monthlyPrice: 2700000, phone: "0900000003", latitude: 10.870, longitude: 106.772, active: true, demo: true }
+];
+
+let db = null;
+let auth = null;
+let currentUser = null;
+let rooms = [];
+let userLocation = null;
+let authMode = "login";
+let toastTimer;
+const saved = new Set(JSON.parse(localStorage.getItem("odau-saved") || "[]"));
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 3200);
+}
+
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+
+function distanceKm(room) {
+  if (!userLocation || !Number.isFinite(Number(room.latitude)) || !Number.isFinite(Number(room.longitude))) return null;
+  const rad = (value) => value * Math.PI / 180;
+  const dLat = rad(Number(room.latitude) - userLocation.latitude);
+  const dLon = rad(Number(room.longitude) - userLocation.longitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(userLocation.latitude)) * Math.cos(rad(Number(room.latitude))) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function filteredRooms() {
+  const term = $("#searchInput").value.trim().toLocaleLowerCase("vi");
+  const maxPrice = Number($("#priceFilter").value);
+  const list = rooms.filter((room) => {
+    const matchesText = !term || `${room.title || ""} ${room.address || ""}`.toLocaleLowerCase("vi").includes(term);
+    const price = Number(room.monthlyPrice || 0);
+    return matchesText && (!maxPrice || price <= maxPrice);
+  });
+  const sort = $("#sortSelect").value;
+  if (sort === "price-asc") list.sort((a, b) => Number(a.monthlyPrice) - Number(b.monthlyPrice));
+  if (sort === "price-desc") list.sort((a, b) => Number(b.monthlyPrice) - Number(a.monthlyPrice));
+  if (sort === "distance" || userLocation) list.sort((a, b) => (distanceKm(a) ?? Infinity) - (distanceKm(b) ?? Infinity));
+  if (sort === "recent" && !userLocation) list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  return list;
+}
+
+function renderRooms() {
+  const list = filteredRooms();
+  $("#roomCount").textContent = String(rooms.length).padStart(2, "0");
+  resultsLabel.textContent = `${list.length} phòng phù hợp${isFirebaseConfigured ? "" : " · Dữ liệu minh họa"}`;
+  roomGrid.replaceChildren();
+  emptyState.classList.toggle("hidden", list.length > 0);
+  if (!isFirebaseConfigured) {
+    loadError.textContent = "Website đang ở chế độ xem trước. Đăng ký ứng dụng Web trong Firebase và cập nhật web/firebase-config.js để tải tin thật, đăng nhập và đăng phòng.";
+    loadError.classList.remove("hidden");
+  } else loadError.classList.add("hidden");
+
+  list.forEach((room, index) => {
+    const distance = distanceKm(room);
+    const card = document.createElement("article");
+    card.className = "room-card";
+    card.innerHTML = `<div class="room-visual palette-${index % 4}"><span class="visual-sun"></span><span class="visual-window"></span><span class="visual-bed"></span><span class="room-tag">${room.demo ? "TIN MINH HỌA" : "ĐANG CHO THUÊ"}</span><button class="favorite-button ${saved.has(room.id) ? "saved" : ""}" aria-label="Lưu tin">${saved.has(room.id) ? "♥" : "♡"}</button></div><div class="room-info"><div class="room-location"><span>⌖</span>${escapeHtml(room.address || "Chưa có địa chỉ")}</div><h3>${escapeHtml(room.title || "Phòng trọ")}</h3><div class="room-card-bottom"><span class="room-price">${currency.format(Number(room.monthlyPrice || 0))} <small>₫ / tháng</small></span><span class="room-distance">${distance == null ? "Xem chi tiết ↗" : `${distance.toFixed(1)} km`}</span></div></div>`;
+    card.querySelector(".favorite-button").addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (saved.has(room.id)) saved.delete(room.id); else saved.add(room.id);
+      localStorage.setItem("odau-saved", JSON.stringify([...saved]));
+      renderRooms();
+    });
+    card.addEventListener("click", () => showRoomDetails(room));
+    roomGrid.append(card);
+  });
+}
+
+async function loadRooms() {
+  if (!isFirebaseConfigured) {
+    rooms = demoRooms;
+    renderRooms();
+    return;
+  }
+  resultsLabel.textContent = "Đang tải danh sách phòng...";
+  loadError.classList.add("hidden");
+  try {
+    const snapshot = await getDocs(query(collection(db, "Rooms"), where("active", "==", true)));
+    rooms = snapshot.docs.map((roomDoc) => ({ id: roomDoc.id, ...roomDoc.data() }));
+    renderRooms();
+  } catch (error) {
+    rooms = [];
+    renderRooms();
+    loadError.textContent = `Không tải được danh sách phòng (${error.code || "lỗi kết nối"}). Kiểm tra Firestore Rules và cấu hình Firebase.`;
+    loadError.classList.remove("hidden");
+  }
+}
+
+function showRoomDetails(room) {
+  const distance = distanceKm(room);
+  $("#detailContent").innerHTML = `<div class="eyebrow muted-eyebrow">${room.demo ? "TIN MINH HỌA" : "CHI TIẾT PHÒNG"}</div><h2>${escapeHtml(room.title || "Phòng trọ")}</h2><p>⌖ ${escapeHtml(room.address || "Chưa có địa chỉ")}</p><div class="detail-price">${currency.format(Number(room.monthlyPrice || 0))} ₫ <small>/ tháng</small></div>${distance == null ? "" : `<p>Cách vị trí của bạn khoảng ${distance.toFixed(1)} km.</p>`}<div class="detail-actions"><a class="button button-outline" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${room.latitude || ""},${room.longitude || ""}`)}">Xem trên bản đồ</a><a class="button button-primary" href="tel:${encodeURIComponent(room.phone || "")}">Gọi chủ phòng</a></div>`;
+  detailDialog.showModal();
+}
+
+function updateAuthUI(user) {
+  currentUser = user;
+  const authButton = $("#authButton");
+  const userChip = $("#userChip");
+  if (user) {
+    authButton.classList.add("hidden");
+    userChip.classList.remove("hidden");
+    userChip.textContent = (user.displayName || user.email || "B").slice(0, 1).toLocaleUpperCase("vi");
+    userChip.title = `${user.email} · Nhấn để đăng xuất`;
+  } else {
+    authButton.classList.remove("hidden");
+    userChip.classList.add("hidden");
+  }
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === "register";
+  $("#authTitle").textContent = registering ? "Tạo tài khoản" : "Đăng nhập";
+  $("#authDescription").textContent = registering ? "Tham gia cộng đồng tìm và cho thuê phòng." : "Đăng nhập để lưu tin và đăng phòng cho thuê.";
+  $("#authSubmit").textContent = registering ? "Đăng ký" : "Đăng nhập";
+  $("#toggleAuth").textContent = registering ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký";
+  $("#nameField").classList.toggle("hidden", !registering);
+  $("#phoneField").classList.toggle("hidden", !registering);
+  authForm.elements.password.autocomplete = registering ? "new-password" : "current-password";
+  authForm.elements.name.required = registering;
+  authForm.elements.phone.required = registering;
+}
+
+function promptLogin() {
+  if (!isFirebaseConfigured) {
+    showToast("Cần cấu hình Firebase Web trước khi sử dụng tài khoản.");
+    return;
+  }
+  setAuthMode("login");
+  authDialog.showModal();
+}
+
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("Trình duyệt không hỗ trợ định vị."));
+    navigator.geolocation.getCurrentPosition((position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }), reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+}
+
+$("#searchButton").addEventListener("click", () => { renderRooms(); $("#rooms").scrollIntoView({ behavior: "smooth" }); });
+$("#searchInput").addEventListener("input", renderRooms);
+$("#priceFilter").addEventListener("change", renderRooms);
+$("#sortSelect").addEventListener("change", renderRooms);
+$("#clearFilters").addEventListener("click", () => { $("#searchInput").value = ""; $("#priceFilter").value = "0"; renderRooms(); });
+$("#nearbyButton").addEventListener("click", async () => {
+  const button = $("#nearbyButton");
+  button.disabled = true;
+  button.innerHTML = "⌖ Đang xác định vị trí...";
+  try {
+    userLocation = await getPosition();
+    $("#sortSelect").value = "distance";
+    renderRooms();
+    showToast("Đã sắp xếp phòng theo khoảng cách gần bạn.");
+  } catch (error) {
+    showToast(error.code === 1 ? "Bạn chưa cấp quyền vị trí cho website." : "Chưa lấy được vị trí. Hãy thử lại trong trình duyệt.");
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "<span>⌖</span> Tìm phòng gần tôi nhất";
+  }
+});
+
+$("#authButton").addEventListener("click", promptLogin);
+$("#userChip").addEventListener("click", async () => {
+  if (currentUser && confirm(`Đăng xuất tài khoản ${currentUser.email}?`)) await signOut(auth);
+});
+$("#toggleAuth").addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = $("#authSubmit");
+  submit.disabled = true;
+  const form = new FormData(authForm);
+  const email = String(form.get("email")).trim();
+  const password = String(form.get("password"));
+  try {
+    if (authMode === "register") {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "Users", credential.user.uid), { fullName: String(form.get("name")).trim(), email, phone: String(form.get("phone")).trim(), role: "User" });
+    } else await signInWithEmailAndPassword(auth, email, password);
+    authDialog.close();
+    authForm.reset();
+    showToast(authMode === "register" ? "Tạo tài khoản thành công." : "Đăng nhập thành công.");
+  } catch (error) {
+    showToast(error.code === "auth/email-already-in-use" ? "Email này đã được đăng ký." : error.code === "auth/invalid-credential" ? "Email hoặc mật khẩu chưa đúng." : error.message || "Không thể xác thực tài khoản.");
+  } finally { submit.disabled = false; }
+});
+
+$("#postButton").addEventListener("click", () => {
+  if (!isFirebaseConfigured) return showToast("Hãy hoàn tất cấu hình Firebase Web để đăng tin.");
+  if (!currentUser) return promptLogin();
+  postDialog.showModal();
+});
+$("#useLocation").addEventListener("click", async () => {
+  try {
+    const position = await getPosition();
+    postForm.elements.latitude.value = position.latitude.toFixed(6);
+    postForm.elements.longitude.value = position.longitude.toFixed(6);
+    showToast("Đã điền tọa độ vị trí hiện tại.");
+  } catch { showToast("Không lấy được vị trí. Bạn có thể nhập tọa độ thủ công."); }
+});
+
+postForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) return promptLogin();
+  const submit = postForm.querySelector("[type='submit']");
+  submit.disabled = true;
+  const form = new FormData(postForm);
+  try {
+    await addDoc(collection(db, "Rooms"), {
+      title: String(form.get("title")).trim(),
+      address: String(form.get("address")).trim(),
+      phone: String(form.get("phone")).trim(),
+      monthlyPrice: Number(form.get("price")),
+      latitude: Number(form.get("latitude")),
+      longitude: Number(form.get("longitude")),
+      ownerId: currentUser.uid,
+      active: true,
+      createdAt: serverTimestamp()
+    });
+    postDialog.close();
+    postForm.reset();
+    showToast("Đăng tin thành công. Tin đã được chia sẻ lên ứng dụng.");
+    await loadRooms();
+    $("#rooms").scrollIntoView({ behavior: "smooth" });
+  } catch (error) {
+    showToast(error.code === "permission-denied" ? "Firestore Rules chưa cho phép tài khoản đăng tin." : error.message || "Chưa đăng được tin. Hãy thử lại.");
+  } finally { submit.disabled = false; }
+});
+
+if (isFirebaseConfigured) {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  auth = getAuth(app);
+  onAuthStateChanged(auth, updateAuthUI);
+  loadRooms();
+} else {
+  rooms = demoRooms;
+  renderRooms();
+}

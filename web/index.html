@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="Tìm phòng trọ dễ dàng, xem giá và liên hệ chủ phòng.">
+  <title>Ở Đâu — Tìm phòng trọ dễ dàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Ở Đâu trang chủ"><span class="brand-mark">Ở</span><span>ở đâu<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <a class="nav-link active" href="#rooms">Tìm phòng</a>
+      <a class="nav-link" href="#guide">Kinh nghiệm</a>
+    </nav>
+    <div class="header-actions">
+      <button class="button button-quiet" id="authButton">Đăng nhập</button>
+      <button class="button button-primary" id="postButton"><span aria-hidden="true">＋</span> Đăng tin</button>
+      <button class="user-chip hidden" id="userChip" aria-label="Tài khoản"></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Tìm chỗ ở phù hợp với bạn</div>
+        <h1>Chốn về mới,<br><span>bắt đầu từ đây.</span></h1>
+        <p>Tìm phòng trọ vừa ý, gần nơi bạn cần đến. Thông tin rõ ràng, liên hệ chủ phòng nhanh chóng.</p>
+        <a class="hero-link" href="#rooms">Khám phá phòng trọ <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="art-window"></div><div class="art-plant">♧</div>
+        <div class="art-room"><div class="art-frame"></div><div class="art-bed"><i></i></div><div class="art-lamp"></div></div>
+        <div class="art-note"><span class="note-icon">⌖</span><span><b>Ở gần hơn</b><small>Đúng nơi bạn cần</small></span></div>
+        <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
+      </div>
+      <div class="hero-stats"><div><strong id="roomCount">—</strong><span>phòng đang tìm chủ</span></div><div><strong>01</strong><span>nơi bắt đầu</span></div><div class="stats-note">Ở đâu cũng được,<br>miễn là đúng nơi.</div></div>
+    </section>
+
+    <section class="search-wrap" aria-label="Tìm kiếm phòng">
+      <div class="search-box">
+        <label class="search-field"><span class="field-icon">⌕</span><span class="field-content"><small>Bạn muốn ở đâu?</small><input id="searchInput" type="search" placeholder="Nhập quận, thành phố hoặc từ khóa"></span></label>
+        <span class="search-divider"></span>
+        <label class="search-field price-field"><span class="field-icon">₫</span><span class="field-content"><small>Ngân sách mỗi tháng</small><select id="priceFilter"><option value="0">Mọi mức giá</option><option value="3000000">Dưới 3 triệu</option><option value="5000000">Dưới 5 triệu</option><option value="8000000">Dưới 8 triệu</option></select></span></label>
+        <button class="button button-primary search-button" id="searchButton">Tìm phòng <span>↗</span></button>
+      </div>
+      <button class="nearby-button" id="nearbyButton"><span>⌖</span> Tìm phòng gần tôi nhất</button>
+    </section>
+
+    <section class="rooms-section" id="rooms">
+      <div class="section-heading">
+        <div><div class="eyebrow muted-eyebrow">LỰA CHỌN CỦA BẠN</div><h2>Phòng trọ đang cho thuê</h2><p class="section-subtitle" id="resultsLabel">Đang tải danh sách phòng...</p></div>
+        <label class="sort-control"><span>Sắp xếp:</span><select id="sortSelect"><option value="recent">Mới nhất</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option><option value="distance">Gần tôi nhất</option></select></label>
+      </div>
+      <div class="room-grid" id="roomGrid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌂</div><h3>Chưa tìm thấy phòng phù hợp</h3><p>Thử đổi từ khóa hoặc mức giá để xem thêm lựa chọn nhé.</p><button class="button button-outline" id="clearFilters">Xóa bộ lọc</button></div>
+      <div class="load-error hidden" id="loadError"></div>
+    </section>
+
+    <section class="guide-section" id="guide"><div class="guide-icon">✳</div><div><div class="eyebrow muted-eyebrow">MỘT CHÚT CHUẨN BỊ</div><h2>Tìm phòng an tâm hơn</h2><p>Đến xem phòng trực tiếp, hỏi rõ tiền cọc và các khoản phí. Chỉ chuyển tiền sau khi đã xác minh thông tin người cho thuê.</p></div><a href="https://www.google.com/maps" target="_blank" rel="noreferrer">Mở bản đồ <span>↗</span></a></section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark">Ở</span><span>ở đâu<span class="brand-dot">.</span></span></a><span>Tìm một căn phòng. Tìm một khởi đầu.</span><span>© 2026 Ở Đâu</span></footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="authDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><div class="modal-mark">Ở</div><div class="eyebrow muted-eyebrow">CHÀO BẠN, MỪNG BẠN ĐẾN</div><h2 id="authTitle">Đăng nhập</h2><p id="authDescription">Đăng nhập để lưu tin và đăng phòng cho thuê.</p><form id="authForm" class="form-stack"><label class="form-label hidden" id="nameField">Họ và tên<input name="name" autocomplete="name" placeholder="Tên của bạn"></label><label class="form-label">Email<input name="email" type="email" required autocomplete="email" placeholder="ban@email.com"></label><label class="form-label">Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></label><label class="form-label hidden" id="phoneField">Số điện thoại<input name="phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label><button class="button button-primary full-button" id="authSubmit">Đăng nhập</button></form><button class="text-button" id="toggleAuth">Chưa có tài khoản? Đăng ký</button></div></dialog>
+
+  <dialog class="modal post-modal" id="postDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><div class="eyebrow muted-eyebrow">CHIA SẺ CHỖ Ở</div><h2>Đăng tin cho thuê</h2><p>Tin đăng sẽ xuất hiện trên website và ứng dụng.</p><form id="postForm" class="form-stack"><label class="form-label">Tiêu đề phòng<input name="title" required minlength="5" maxlength="100" placeholder="Ví dụ: Phòng thoáng, gần Đại học Bách Khoa"></label><label class="form-label">Địa chỉ<input name="address" required minlength="5" maxlength="200" placeholder="Số nhà, đường, quận, thành phố"></label><div class="form-row"><label class="form-label">Giá thuê/tháng<input name="price" required type="number" min="1" max="1000000000" placeholder="3500000"></label><label class="form-label">Số điện thoại<input name="phone" required type="tel" minlength="8" maxlength="18" placeholder="09xx xxx xxx"></label></div><div class="form-row"><label class="form-label">Vĩ độ<input name="latitude" required type="number" step="any" min="-90" max="90" placeholder="10.7626"></label><label class="form-label">Kinh độ<input name="longitude" required type="number" step="any" min="-180" max="180" placeholder="106.6602"></label></div><button type="button" class="button button-outline location-button" id="useLocation">⌖ Lấy vị trí hiện tại</button><button class="button button-primary full-button" type="submit">Đăng tin phòng</button></form></div></dialog>
+
+  <dialog class="modal detail-modal" id="detailDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div id="detailContent" class="modal-content"></div></dialog>
+</body>
+</html>

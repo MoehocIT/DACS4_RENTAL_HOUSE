@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_house0"
+        android:title="Trang chủ" />
+
+    <item
+        android:id="@+id/nav_rooms"
+        android:icon="@drawable/ic_house1"
+        android:title="Nhà/phòng" />
+
+    <item
+        android:id="@+id/nav_chat"
+        android:icon="@drawable/ic_chat"
+        android:title="Trợ lý AI" />
+
+    <item
+        android:id="@+id/nav_blog"
+        android:icon="@drawable/ic_blog"
+        android:title="Blog" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_person"
+        android:title="Tôi" />
+
+</menu>

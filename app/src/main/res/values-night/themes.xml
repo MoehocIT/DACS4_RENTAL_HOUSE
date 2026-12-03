@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.DACS3" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#81C784</item>
+        <item name="colorPrimaryVariant">#388E3C</item>
+        <item name="colorOnPrimary">#102014</item>
+        <item name="colorSecondary">#90CAF9</item>
+        <item name="colorOnSecondary">#10202B</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#121A14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
