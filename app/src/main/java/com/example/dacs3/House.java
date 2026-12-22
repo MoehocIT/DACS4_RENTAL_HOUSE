@@ -35,14 +35,22 @@ public class House {
     }
 
     public static House fromDocument(DocumentSnapshot document, String formattedPrice) {
-        Number latitude = document.get("latitude", Number.class);
-        Number longitude = document.get("longitude", Number.class);
-        if (latitude == null || longitude == null) return null;
-        String title = document.getString("title");
-        String address = document.getString("address");
-        String phone = document.getString("phone");
-        if (title == null || address == null || phone == null) return null;
+        Object rawLatitude = document.get("latitude");
+        Object rawLongitude = document.get("longitude");
+        Object rawTitle = document.get("title");
+        Object rawAddress = document.get("address");
+        Object rawPhone = document.get("phone");
+        if (!(rawLatitude instanceof Number) || !(rawLongitude instanceof Number)
+                || !(rawTitle instanceof String) || !(rawAddress instanceof String)
+                || !(rawPhone instanceof String)) return null;
+        double latitude = ((Number) rawLatitude).doubleValue();
+        double longitude = ((Number) rawLongitude).doubleValue();
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+        String title = (String) rawTitle;
+        String address = (String) rawAddress;
+        String phone = (String) rawPhone;
         return new House(document.getId(), title, address, formattedPrice, R.drawable.background, phone,
-                latitude.doubleValue(), longitude.doubleValue());
+                latitude, longitude);
     }
 }

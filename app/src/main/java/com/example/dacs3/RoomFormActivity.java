@@ -82,7 +82,8 @@ public class RoomFormActivity extends AppCompatActivity {
         } catch (NumberFormatException error) {
             Toast.makeText(this, "Giá và tọa độ phải là số. Hãy lấy vị trí hiện tại.", Toast.LENGTH_LONG).show(); return;
         }
-        if (price <= 0 || price > 1_000_000_000 || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        if (!Double.isFinite(price) || !Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || price <= 0 || price > 1_000_000_000 || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
             Toast.makeText(this, "Giá hoặc tọa độ nằm ngoài phạm vi hợp lệ.", Toast.LENGTH_LONG).show(); return;
         }
         Map<String, Object> room = new HashMap<>();

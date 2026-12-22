@@ -1,0 +1,22 @@
+.room-title {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.room-title:hover { color: var(--green); }
+.room-title:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.room-visual.palette-1 { background: linear-gradient(135deg, #f3e4cf, #ead0b3); }
+.room-visual.palette-2 { background: linear-gradient(135deg, #dce9e6, #bfdbd3); }
+.room-visual.palette-3 { background: linear-gradient(135deg, #e6dfef, #d4c6de); }
+.detail-price { color: var(--green); font-size: 23px; font-weight: 800; margin: 16px 0; }
+.detail-price small { font-size: 13px; font-weight: 500; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
