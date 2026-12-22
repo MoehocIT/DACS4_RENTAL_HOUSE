@@ -10,6 +10,24 @@ Website tĩnh cho project tìm phòng trọ. Danh sách phòng dùng Firestore `
 
 Trước khi kết nối Firebase, website hiển thị vài tin **minh họa**. Những tin này không được lưu hoặc đăng lên Firebase.
 
+## Ảnh, bản đồ và quản lý tin
+
+- Khi đăng hoặc sửa tin, bạn có thể chọn ảnh từ máy. Ảnh được nén thành JPEG và lưu cùng tin trong Firestore, tối đa 200.000 ký tự sau khi mã hóa.
+- Chọn **Chọn trên bản đồ** rồi bấm vào vị trí phòng. Bản đồ dùng Leaflet và OpenStreetMap, cần kết nối Internet. Bạn cũng có thể lấy vị trí hiện tại hoặc nhập tọa độ.
+- Sau khi đăng nhập, chọn **Tin của tôi** để sửa, ẩn, hiện hoặc xóa tin. Xóa tin sẽ hỏi xác nhận.
+- Ảnh trên các tin minh họa lấy từ bộ ảnh nội thất trong project. Tin thật chưa có ảnh sẽ dùng hình minh họa mặc định.
+- Ứng dụng Android hiển thị ảnh từ web trong danh sách và chi tiết phòng sau khi đồng bộ Firestore.
+- Khi đăng tin trên Android, bạn cũng có thể chọn ảnh từ máy. Website hiển thị ảnh đó từ cùng trường `imageData`.
+- Trong Android, mở **Nhà/phòng → Tin của tôi** để sửa, ẩn, hiện hoặc xóa tin.
+- Chạm trái tim để lưu phòng. Mở **Nhà/phòng → Phòng đã lưu** trên Android hoặc **Phòng đã lưu** trên web để xem lại.
+- Khi đăng nhập cùng tài khoản, các phòng đã lưu được đồng bộ qua Firestore. Phòng lưu khi chưa đăng nhập được chuyển vào tài khoản khi kết nối thành công. Cần triển khai Firestore Rules mới.
+
+Sau khi cấu hình Firebase Web, triển khai quy tắc Firestore mới từ thư mục gốc bằng lệnh dưới đây. Nếu chưa cài Firebase CLI, xem hướng dẫn cài đặt Firebase CLI trước.
+
+```powershell
+firebase deploy --only firestore:rules
+```
+
 ## Kết nối Firebase
 
 1. Mở Firebase Console của project `dacs3-6315798b` → **Project settings** → **General** → **Your apps** → **Add app** → chọn biểu tượng Web.

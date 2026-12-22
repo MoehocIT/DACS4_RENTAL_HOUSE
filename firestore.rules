@@ -16,7 +16,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'title', 'address', 'phone', 'monthlyPrice', 'latitude', 'longitude',
-          'ownerId', 'active', 'createdAt'
+          'ownerId', 'active', 'createdAt', 'imageData'
         ])
         && data.title is string && data.title.size() >= 5 && data.title.size() <= 100
         && data.address is string && data.address.size() >= 5 && data.address.size() <= 200
@@ -26,7 +26,10 @@ service cloud.firestore {
         && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
         && data.ownerId is string
         && data.active is bool
-        && data.createdAt is timestamp;
+        && data.createdAt is timestamp
+        && (!('imageData' in data) || (data.imageData is string
+          && data.imageData.size() <= 200000
+          && data.imageData.matches('^data:image/jpeg;base64,.*$')));
     }
 
     match /Users/{userId} {
@@ -40,6 +43,14 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'email', 'phone']);
       allow delete: if false;
+
+      match /Favorites/{roomId} {
+        allow read, delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && roomId.size() > 0 && roomId.size() <= 128
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+      }
     }
 
     match /Rooms/{roomId} {

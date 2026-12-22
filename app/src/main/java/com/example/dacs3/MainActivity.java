@@ -32,6 +32,21 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+    private final Runnable refreshFavorites = () -> {
+        if (this.binding != null && this.binding.rvHouses.getAdapter() != null)
+            this.binding.rvHouses.getAdapter().notifyDataSetChanged();
+    };
+
+    @Override protected void onStart() {
+        super.onStart();
+        FavoriteRooms.addListener(refreshFavorites);
+        refreshFavorites.run();
+    }
+
+    @Override protected void onStop() {
+        FavoriteRooms.removeListener(refreshFavorites);
+        super.onStop();
+    }
     private ActivityMainBinding binding;
     private FirebaseAuth auth;
     private FirebaseFirestore db;

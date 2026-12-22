@@ -5,20 +5,22 @@ import com.google.firebase.firestore.DocumentSnapshot;
 public class House {
     private final String id;
     private final String title, address, price, contactPhone;
+    private final String imageData;
     private final int imageResId;
     private final double latitude, longitude;
     private final Float distanceMeters;
 
     public House(String id, String title, String address, String price, int imageResId,
                  String contactPhone, double latitude, double longitude) {
-        this(id, title, address, price, imageResId, contactPhone, latitude, longitude, null);
+        this(id, title, address, price, imageResId, contactPhone, latitude, longitude, null, null);
     }
 
     private House(String id, String title, String address, String price, int imageResId,
-                  String contactPhone, double latitude, double longitude, Float distanceMeters) {
+                  String contactPhone, double latitude, double longitude, Float distanceMeters, String imageData) {
         this.id = id; this.title = title; this.address = address; this.price = price; this.contactPhone = contactPhone;
         this.imageResId = imageResId; this.latitude = latitude; this.longitude = longitude;
         this.distanceMeters = distanceMeters;
+        this.imageData = imageData;
     }
 
     public String getId() { return id; }
@@ -27,11 +29,12 @@ public class House {
     public String getPrice() { return price; }
     public String getContactPhone() { return contactPhone; }
     public int getImageResId() { return imageResId; }
+    public String getImageData() { return imageData; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public Float getDistanceMeters() { return distanceMeters; }
     public House withDistanceMeters(float distance) {
-        return new House(id, title, address, price, imageResId, contactPhone, latitude, longitude, distance);
+        return new House(id, title, address, price, imageResId, contactPhone, latitude, longitude, distance, imageData);
     }
 
     public static House fromDocument(DocumentSnapshot document, String formattedPrice) {
@@ -50,7 +53,9 @@ public class House {
         String title = (String) rawTitle;
         String address = (String) rawAddress;
         String phone = (String) rawPhone;
-        return new House(document.getId(), title, address, formattedPrice, R.drawable.background, phone,
-                latitude, longitude);
+        Object rawImage = document.get("imageData");
+        String imageData = rawImage instanceof String ? (String) rawImage : null;
+        return new House(document.getId(), title, address, formattedPrice, R.drawable.rental_banner_living, phone,
+                latitude, longitude, null, imageData);
     }
 }

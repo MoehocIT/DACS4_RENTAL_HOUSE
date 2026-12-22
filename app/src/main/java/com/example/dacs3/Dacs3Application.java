@@ -9,5 +9,6 @@ public class Dacs3Application extends Application {
         super.onCreate();
         FirebaseApp.initializeApp(this);
         AppCheckInitializer.install(FirebaseAppCheck.getInstance());
+        FavoriteRooms.initialize(this);
     }
 }

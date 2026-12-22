@@ -27,6 +27,26 @@
         app:cornerRadius="12dp"
         app:icon="@android:drawable/ic_input_add" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMyListings"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="6dp"
+        android:text="Tin của tôi"
+        android:textAllCaps="false"
+        app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSavedRooms"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginHorizontal="16dp"
+        android:text="♡ Phòng đã lưu"
+        android:textAllCaps="false" />
+
     <TextView
         android:id="@+id/tvRoomsStatus"
         android:layout_width="match_parent"

@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./room-features.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -22,6 +23,7 @@
     </nav>
     <div class="header-actions">
       <button class="button button-quiet" id="authButton">Đăng nhập</button>
+      <button class="button button-quiet hidden" id="manageButton">Tin của tôi</button>
       <button class="button button-primary" id="postButton"><span aria-hidden="true">＋</span> Đăng tin</button>
       <button class="user-chip hidden" id="userChip" aria-label="Tài khoản"></button>
     </div>
@@ -35,9 +37,7 @@
         <p>Tìm phòng trọ vừa ý, gần nơi bạn cần đến. Thông tin rõ ràng, liên hệ chủ phòng nhanh chóng.</p>
         <a class="hero-link" href="#rooms">Khám phá phòng trọ <span>↓</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="sun"></div><div class="art-window"></div><div class="art-plant">♧</div>
-        <div class="art-room"><div class="art-frame"></div><div class="art-bed"><i></i></div><div class="art-lamp"></div></div>
+      <div class="hero-art hero-photo" role="img" aria-label="Ảnh minh họa nội thất phòng trọ">
         <div class="art-note"><span class="note-icon">⌖</span><span><b>Ở gần hơn</b><small>Đúng nơi bạn cần</small></span></div>
         <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
       </div>
@@ -52,6 +52,7 @@
         <button class="button button-primary search-button" id="searchButton">Tìm phòng <span>↗</span></button>
       </div>
       <button class="nearby-button" id="nearbyButton"><span>⌖</span> Tìm phòng gần tôi nhất</button>
+      <button class="nearby-button" id="savedButton" aria-pressed="false"><span>♡</span> Phòng đã lưu</button>
     </section>
 
     <section class="rooms-section" id="rooms">
@@ -72,8 +73,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog class="modal" id="authDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><div class="modal-mark">Ở</div><div class="eyebrow muted-eyebrow">CHÀO BẠN, MỪNG BẠN ĐẾN</div><h2 id="authTitle">Đăng nhập</h2><p id="authDescription">Đăng nhập để lưu tin và đăng phòng cho thuê.</p><form id="authForm" class="form-stack"><label class="form-label hidden" id="nameField">Họ và tên<input name="name" autocomplete="name" placeholder="Tên của bạn"></label><label class="form-label">Email<input name="email" type="email" required autocomplete="email" placeholder="ban@email.com"></label><label class="form-label">Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></label><label class="form-label hidden" id="phoneField">Số điện thoại<input name="phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label><button class="button button-primary full-button" id="authSubmit">Đăng nhập</button></form><button class="text-button" id="toggleAuth">Chưa có tài khoản? Đăng ký</button></div></dialog>
 
-  <dialog class="modal post-modal" id="postDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><div class="eyebrow muted-eyebrow">CHIA SẺ CHỖ Ở</div><h2>Đăng tin cho thuê</h2><p>Tin đăng sẽ xuất hiện trên website và ứng dụng.</p><form id="postForm" class="form-stack"><label class="form-label">Tiêu đề phòng<input name="title" required minlength="5" maxlength="100" placeholder="Ví dụ: Phòng thoáng, gần Đại học Bách Khoa"></label><label class="form-label">Địa chỉ<input name="address" required minlength="5" maxlength="200" placeholder="Số nhà, đường, quận, thành phố"></label><div class="form-row"><label class="form-label">Giá thuê/tháng<input name="price" required type="number" min="1" max="1000000000" placeholder="3500000"></label><label class="form-label">Số điện thoại<input name="phone" required type="tel" minlength="8" maxlength="18" placeholder="09xx xxx xxx"></label></div><div class="form-row"><label class="form-label">Vĩ độ<input name="latitude" required type="number" step="any" min="-90" max="90" placeholder="10.7626"></label><label class="form-label">Kinh độ<input name="longitude" required type="number" step="any" min="-180" max="180" placeholder="106.6602"></label></div><button type="button" class="button button-outline location-button" id="useLocation">⌖ Lấy vị trí hiện tại</button><button class="button button-primary full-button" type="submit">Đăng tin phòng</button></form></div></dialog>
+  <dialog class="modal post-modal" id="postDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><div class="eyebrow muted-eyebrow">CHIA SẺ CHỖ Ở</div><h2 id="postTitle">Đăng tin cho thuê</h2><p>Tin đăng sẽ xuất hiện trên website và ứng dụng.</p><form id="postForm" class="form-stack"><label class="form-label">Tiêu đề phòng<input name="title" required minlength="5" maxlength="100" placeholder="Ví dụ: Phòng thoáng, gần Đại học Bách Khoa"></label><label class="form-label">Địa chỉ<input name="address" required minlength="5" maxlength="200" placeholder="Số nhà, đường, quận, thành phố"></label><div class="form-row"><label class="form-label">Giá thuê/tháng<input name="price" required type="number" min="1" max="1000000000" placeholder="3500000"></label><label class="form-label">Số điện thoại<input name="phone" required type="tel" minlength="8" maxlength="18" placeholder="09xx xxx xxx"></label></div><label class="form-label">Ảnh phòng (tùy chọn)<input id="roomPhoto" type="file" accept="image/*"></label><img id="photoPreview" class="photo-preview hidden" alt="Xem trước ảnh phòng"><label id="removePhotoLabel" class="hidden"><input type="checkbox" id="removePhoto"> Xóa ảnh hiện tại</label><div class="map-controls"><button type="button" class="button button-outline location-button" id="useLocation">⌖ Lấy vị trí hiện tại</button><button type="button" class="button button-outline location-button" id="openMap">Chọn trên bản đồ</button></div><div id="locationMap" class="location-map hidden" aria-label="Bản đồ chọn vị trí"></div><p class="map-hint" id="mapHint">Chọn vị trí trên bản đồ hoặc nhập tọa độ bên dưới.</p><div class="form-row"><label class="form-label">Vĩ độ<input name="latitude" required type="number" step="any" min="-90" max="90" placeholder="10.7626"></label><label class="form-label">Kinh độ<input name="longitude" required type="number" step="any" min="-180" max="180" placeholder="106.6602"></label></div><button class="button button-primary full-button" type="submit" id="saveRoom">Đăng tin phòng</button></form></div></dialog>
 
   <dialog class="modal detail-modal" id="detailDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div id="detailContent" class="modal-content"></div></dialog>
+  <dialog class="modal" id="manageDialog"><form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Đóng">×</button></form><div class="modal-content"><h2>Tin của tôi</h2><p>Quản lý các phòng bạn đã đăng.</p><div id="myRooms" class="my-rooms"></div></div></dialog>
 </body>
 </html>

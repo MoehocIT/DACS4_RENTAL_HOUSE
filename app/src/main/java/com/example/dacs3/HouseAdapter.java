@@ -13,9 +13,17 @@ public class HouseAdapter extends RecyclerView.Adapter<HouseAdapter.HouseViewHol
     public interface OnHouseClickListener { void onHouseClick(House house); }
     private final List<House> houseList;
     private final OnHouseClickListener onItemClick;
+    private final boolean showFavorites;
+    private final Runnable onFavoritesChanged;
 
     public HouseAdapter(List<House> houseList, OnHouseClickListener onItemClick) {
+        this(houseList, onItemClick, true, null);
+    }
+
+    public HouseAdapter(List<House> houseList, OnHouseClickListener onItemClick,
+                        boolean showFavorites, Runnable onFavoritesChanged) {
         this.houseList = houseList; this.onItemClick = onItemClick;
+        this.showFavorites = showFavorites; this.onFavoritesChanged = onFavoritesChanged;
     }
 
     static class HouseViewHolder extends RecyclerView.ViewHolder {
@@ -33,7 +41,7 @@ public class HouseAdapter extends RecyclerView.Adapter<HouseAdapter.HouseViewHol
                         : String.format(Locale.getDefault(), "Cách bạn %.1f km", distance / 1000f);
                 binding.tvHouseDistance.setText(text);
             }
-            binding.ivHouseImage.setImageResource(house.getImageResId());
+            RoomPhotos.bind(binding.ivHouseImage, house);
             binding.getRoot().setOnClickListener(v -> listener.onHouseClick(house));
         }
     }
@@ -44,7 +52,21 @@ public class HouseAdapter extends RecyclerView.Adapter<HouseAdapter.HouseViewHol
         return new HouseViewHolder(binding);
     }
     @Override public void onBindViewHolder(@NonNull HouseViewHolder holder, int position) {
-        holder.bind(houseList.get(position), onItemClick);
+        House room = houseList.get(position);
+        holder.bind(room, onItemClick);
+        holder.binding.btnFavoriteHouse.setVisibility(showFavorites ? View.VISIBLE : View.GONE);
+        if (showFavorites) {
+            android.content.Context context = holder.itemView.getContext();
+            boolean saved = FavoriteRooms.contains(context, room.getId());
+            holder.binding.btnFavoriteHouse.setText(saved ? "♥" : "♡");
+            holder.binding.btnFavoriteHouse.setContentDescription(saved ? "Bỏ lưu " + room.getTitle() : "Lưu " + room.getTitle());
+            holder.binding.btnFavoriteHouse.setOnClickListener(v -> {
+                FavoriteRooms.toggle(context, room.getId());
+                int index = holder.getBindingAdapterPosition();
+                if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
+                if (onFavoritesChanged != null) onFavoritesChanged.run();
+            });
+        } else holder.binding.btnFavoriteHouse.setOnClickListener(null);
     }
     @Override public int getItemCount() { return houseList.size(); }
 }
